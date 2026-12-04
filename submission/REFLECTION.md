@@ -1,0 +1,7 @@
+# Phản tư kỹ thuật
+
+| Nội dung | Ghi nhận |
+|---|---|
+| Một quyết định kỹ thuật đã đổi sau phép kiểm. Ghi tên phép kiểm và thay đổi. | Sau khi chạy `run.py check CP5` (`tests/test_cp5_governance.py`), phát hiện `decide` dùng tên view vật lý `serving.orders_agent` trong allowlist nên `req-01` bị `RESOURCE_DENIED`, và `find_pii_spans` truyền sai thứ tự đối số cho `PiiSpan` khiến precision/recall bằng 0. Đã đổi sang tách riêng tên tài nguyên logic (`orders_agent`) ở PDP khỏi tên view SQL (`serving.orders_agent`) trong `_QUERY` của PEP, đồng thời dùng đối số có tên `PiiSpan(start=..., end=..., type=...)`. |
+| Một giới hạn còn lại và tình huống ảnh hưởng đến kết quả. | `find_pii_spans` chỉ dựa trên regex cho 3 định dạng (`EMAIL`, `PHONE`, `NATIONAL_ID`) nên không phát hiện được PII phi cấu trúc như họ tên, địa chỉ nhà hoặc số điện thoại viết chệch định dạng trong `delivery_note`. Trong thực tế, nếu khách hàng ghi rõ họ tên hoặc địa chỉ chi tiết vào ghi chú giao hàng, thông tin đó sẽ lọt qua lớp che và hiển thị trực tiếp trên view `serving.orders_agent`. |
+| Mức dùng AI theo RULES, công cụ và phần đã dùng nếu có, cùng cách tự kiểm. | Công cụ: Codex. Phần đã dùng: hỗ trợ gỡ lỗi mã nguồn CP1–CP5 và tìm kiếm, rà soát diễn đạt báo cáo R1–R5. Cách tự kiểm: chạy độc lập `run.py check CP1`–`CP5`, `run.py ci-matrix`, `run.py run --case hold`, tự đối chiếu lỗi kiểu dữ liệu với `lib/types.py` và kiểm chứng toàn bộ số đo trong thư mục `results/` trước khi chốt báo cáo. |
